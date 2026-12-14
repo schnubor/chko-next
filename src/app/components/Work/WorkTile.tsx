@@ -216,6 +216,8 @@ export const WorkTile = ({
             <Glow />
             <Link
                 href={link}
+                // The pseudo element stretches the link over the whole tile, padding included
+                className="after:absolute after:inset-0 after:rounded-xl"
                 {...(external && { target: '_blank', rel: 'noopener' })}
                 {...(transitionName && { transitionTypes: [WORK_TILE_TRANSITION_TYPE] })}
             >

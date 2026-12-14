@@ -1,7 +1,5 @@
 import { GitHubLogoIcon, LinkedInLogoIcon } from '@radix-ui/react-icons';
 
-import { BlueskyLogo } from '@/app/components/CommandMenu/BlueskyLogo';
-
 export const SITE_TITLE = 'Christian Korndörfer — Senior Software Engineer';
 
 export const SITE_DESCRIPTION =
@@ -17,11 +15,6 @@ export const SOCIAL_LINKS = [
         title: 'LinkedIn',
         link: 'https://www.linkedin.com/in/christian-kornd%C3%B6rfer-8802045b/',
         icon: LinkedInLogoIcon,
-    },
-    {
-        title: 'Bluesky',
-        link: 'https://bsky.app/profile/chko.org',
-        icon: BlueskyLogo,
     },
 ];
 
