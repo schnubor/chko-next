@@ -18,8 +18,6 @@ export const SOCIAL_LINKS = [
     },
 ];
 
-export const ALLOWED_PAGES = ['perspective', 'tapetv', 'styla'];
-
 export const DOCK_ITEMS = [
     {
         title: 'T3 Code',
