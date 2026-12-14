@@ -1,5 +1,7 @@
 import Image from 'next/image';
 
+import { Tile } from '@/app/components/Tile';
+
 interface Props {
     stack: string[];
 }
@@ -21,18 +23,23 @@ const techMap: Record<string, string> = {
 
 export const TechStack = ({ stack }: Props) => {
     return (
-        <div className="mt-4 flex flex-wrap">
-            {stack.map((tech) => {
-                return (
-                    <span
-                        key={tech}
-                        className="mb-2 mr-2 flex items-center rounded-lg bg-stone-200 px-2 py-1 text-xs text-stone-900 dark:bg-neutral-800 dark:text-neutral-400"
-                    >
-                        <Image src={`/icons/${tech}.svg`} width={12} height={12} alt="" />
-                        <span className="pl-1">{techMap[tech]}</span>
-                    </span>
-                );
-            })}
-        </div>
+        <Tile className="mt-4">
+            <ul className="grid grid-cols-2 gap-x-2 gap-y-3.5 sm:grid-cols-4">
+                {stack.map((tech) => {
+                    return (
+                        <li key={tech} className="flex items-center gap-2 text-sm">
+                            <Image
+                                src={`/icons/${tech}.svg`}
+                                width={16}
+                                height={16}
+                                alt=""
+                                className="size-4 shrink-0"
+                            />
+                            <span>{techMap[tech] ?? tech}</span>
+                        </li>
+                    );
+                })}
+            </ul>
+        </Tile>
     );
 };

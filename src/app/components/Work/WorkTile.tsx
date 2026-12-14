@@ -2,9 +2,11 @@
 
 import { ArrowRightIcon, ArrowTopRightIcon } from '@radix-ui/react-icons';
 import Link from 'next/link';
-import { useEffect, useRef, useCallback, type ReactNode } from 'react';
+import { useEffect, useRef, useCallback, ViewTransition, type ReactNode } from 'react';
 import styled from 'styled-components';
 
+import { TILE_BASE_CLASSES } from '@/app/components/Tile';
+import { WORK_TILE_TRANSITION_TYPE } from '@/app/works';
 import { cn } from '@/utils/cn';
 
 interface Props {
@@ -14,6 +16,17 @@ interface Props {
     className?: string;
     link: string;
     external?: boolean;
+    /** Shown in the top right corner, e.g. a `PeriodPill`. */
+    badge?: ReactNode;
+    /** Shown next to the title (below it on small screens). */
+    aside?: ReactNode;
+    /** View transition name shared with the element on the linked page this tile morphs into. */
+    transitionName?: string;
+    /**
+     * Only morph when the navigation starts from this tile, not on other navigations
+     * (e.g. browser back) where an element with the same name is on the other page.
+     */
+    transitionFromClickOnly?: boolean;
 }
 
 const CONFIG = {
@@ -128,6 +141,10 @@ export const WorkTile = ({
     className = '',
     link,
     external = false,
+    badge,
+    aside,
+    transitionName,
+    transitionFromClickOnly = false,
 }: Props) => {
     const ref = useRef<HTMLLIElement>(null);
     const rafIdRef = useRef<number>(null);
@@ -187,31 +204,61 @@ export const WorkTile = ({
         };
     }, [handleMouseMove]);
 
-    return (
+    const tile = (
         <Container
             ref={ref}
             className={cn(
-                'group relative rounded-xl bg-stone-200/40 p-4 transition-all ease-out hover:bg-stone-200/50 dark:bg-neutral-800/40 dark:hover:bg-neutral-800/50',
+                TILE_BASE_CLASSES,
+                'group p-4 transition-all ease-out hover:bg-stone-200/50 dark:hover:bg-neutral-800/50',
                 className,
             )}
         >
             <Glow />
-            <Link href={link} {...(external && { target: '_blank', rel: 'noopener' })}>
+            <Link
+                href={link}
+                {...(external && { target: '_blank', rel: 'noopener' })}
+                {...(transitionName && { transitionTypes: [WORK_TILE_TRANSITION_TYPE] })}
+            >
                 {children}
-                <div className="mt-6">
-                    <h3 className="font-semibold">{title}</h3>
-                    <span className="text-xs text-stone-600 dark:text-neutral-400">
-                        {description}
-                    </span>
+
+                {badge && <div className="absolute top-4 right-4">{badge}</div>}
+
+                {/* Right padding keeps the text clear of the hover arrow */}
+                <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+                    <div className={cn(!aside && 'pr-8')}>
+                        <h3 className="font-semibold">{title}</h3>
+                        <span className="text-xs text-stone-600 dark:text-neutral-400">
+                            {description}
+                        </span>
+                    </div>
+                    {aside && <div className="pr-8">{aside}</div>}
                 </div>
 
                 {link &&
                     (external ? (
-                        <ArrowTopRightIcon className="absolute top-4 right-4 size-5 origin-bottom-left scale-0 text-orange-500 transition duration-200 ease-out group-hover:scale-100" />
+                        <ArrowTopRightIcon className="absolute right-4 bottom-4 size-5 origin-bottom-left scale-0 text-orange-500 transition duration-200 ease-out group-hover:scale-100" />
                     ) : (
-                        <ArrowRightIcon className="absolute top-4 right-4 size-5 origin-left scale-0 text-orange-500 transition duration-200 ease-out group-hover:scale-100" />
+                        <ArrowRightIcon className="absolute right-4 bottom-4 size-5 origin-bottom-left scale-0 text-orange-500 transition duration-200 ease-out group-hover:scale-100" />
                     ))}
             </Link>
         </Container>
+    );
+
+    if (!transitionName) {
+        return tile;
+    }
+
+    return (
+        <ViewTransition
+            name={transitionName}
+            share={
+                transitionFromClickOnly
+                    ? { [WORK_TILE_TRANSITION_TYPE]: 'morph', default: 'none' }
+                    : 'morph'
+            }
+            default="none"
+        >
+            {tile}
+        </ViewTransition>
     );
 };

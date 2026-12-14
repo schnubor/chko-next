@@ -1,6 +1,11 @@
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/app/constants';
+
+import { ViewTransition } from 'react';
+
 import { Avatar } from '@/app/components/Avatar';
 import { Dock } from '@/app/components/Dock';
 import { Projects } from '@/app/components/Projects';
+import { SocialLinks } from '@/app/components/SocialLinks';
 import { Work } from '@/app/components/Work';
 
 import { Header } from './components/Header';
@@ -8,14 +13,13 @@ import { Header } from './components/Header';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Christian Korndörfer — Senior Software Engineer',
-    description:
-        'Personal portfolio of Christian Korndörfer, Senior Software Engineer designing, building and shipping web applications since 2008.',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
 };
 
 export default function Home() {
     return (
-        <>
+        <ViewTransition enter="page-in" exit="page-out" default="none">
             <Header>
                 <div className="flex items-center space-x-4">
                     <Avatar />
@@ -30,8 +34,9 @@ export default function Home() {
 
             <section className="mt-12 text-lg leading-relaxed">
                 <p>
-                    I design, build and ship web applications since 2008 and enjoy helping
-                    enthusiastic people bringing their ideas to life with less, but better.
+                    I&apos;ve been designing, building and shipping web applications since 2008 and
+                    enjoy helping enthusiastic people bring their ideas to life with less, but
+                    better.
                 </p>
 
                 <p className="mt-2">
@@ -45,6 +50,8 @@ export default function Home() {
                         perspective.co
                     </a>
                 </p>
+
+                <SocialLinks />
             </section>
 
             <Work />
@@ -52,6 +59,6 @@ export default function Home() {
             <Projects />
 
             <Dock />
-        </>
+        </ViewTransition>
     );
 }

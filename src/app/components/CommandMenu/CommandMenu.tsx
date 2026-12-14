@@ -1,18 +1,11 @@
-import { DOCK_ITEMS } from '@/app/constants';
+import { DOCK_ITEMS, SOCIAL_LINKS } from '@/app/constants';
 
 import { DialogTitle } from '@radix-ui/react-dialog';
-import {
-    BackpackIcon,
-    GitHubLogoIcon,
-    HomeIcon,
-    LinkedInLogoIcon,
-    StackIcon,
-} from '@radix-ui/react-icons';
+import { BackpackIcon, HomeIcon, StackIcon } from '@radix-ui/react-icons';
 import { Command } from 'cmdk';
 import { useRef, useState } from 'react';
 import { useClickAway } from 'react-use';
 
-import { BlueskyLogo } from '@/app/components/CommandMenu/BlueskyLogo';
 import { ThemeCommandItem } from '@/app/components/CommandMenu/ThemeCommandItem';
 import { Theme } from '@/app/types';
 
@@ -87,25 +80,15 @@ export const CommandMenu = ({ open, onOpenChange, onClickOutside }: Props) => {
                                     className="mt-2 text-xs text-stone-600 dark:text-neutral-400"
                                 >
                                     <div className="mt-2">
-                                        <CommandItem
-                                            icon={GitHubLogoIcon}
-                                            title="Github"
-                                            link="https://github.com/schnubor"
-                                            onClick={onClickOutside}
-                                        />
-                                        <CommandItem
-                                            icon={LinkedInLogoIcon}
-                                            title="LinkedIn"
-                                            link="https://www.linkedin.com/in/christian-kornd%C3%B6rfer-8802045b/"
-                                            onClick={onClickOutside}
-                                        />
-
-                                        <CommandItem
-                                            icon={BlueskyLogo}
-                                            title="BlueSky"
-                                            link="https://bsky.app/profile/chko.org"
-                                            onClick={onClickOutside}
-                                        />
+                                        {SOCIAL_LINKS.map((item) => (
+                                            <CommandItem
+                                                key={item.title}
+                                                icon={item.icon}
+                                                title={item.title}
+                                                link={item.link}
+                                                onClick={onClickOutside}
+                                            />
+                                        ))}
                                     </div>
                                 </Command.Group>
 

@@ -1,3 +1,5 @@
+import { SITE_DESCRIPTION, SITE_TITLE } from '@/app/constants';
+
 import { Analytics } from '@vercel/analytics/next';
 import clsx from 'clsx';
 import { GeistSans } from 'geist/font/sans';
@@ -13,12 +15,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
 export const metadata: Metadata = {
-    title: 'Home | chko.org',
-    description:
-        'Personal website of Christian Korndörfer – Senior Software Engineer based in Berlin',
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     openGraph: {
-        title: 'Christian Korndörfer',
-        description: 'Senior Software Engineer',
+        title: SITE_TITLE,
+        description: SITE_DESCRIPTION,
         url: 'https://chko.org',
         siteName: 'chko.org',
         images: [

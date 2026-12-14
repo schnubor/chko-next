@@ -1,12 +1,18 @@
 import { GraphQLClient } from 'graphql-request';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, ViewTransition } from 'react';
 import Markdown from 'react-markdown';
 
+import { Hero } from '@/app/[slug]/components/Hero';
 import { mdxComponents } from '@/app/[slug]/components/MdxComponents';
 import { Skeleton } from '@/app/[slug]/components/Skeleton';
+import { Stats } from '@/app/[slug]/components/Stats';
 import { TechStack } from '@/app/[slug]/components/TechStack';
+import { CompanyLogo } from '@/app/components/Logos';
+import { PeriodPill } from '@/app/components/PeriodPill';
+import { WorkTile } from '@/app/components/Work/WorkTile';
+import { LOCAL_WORK_CONTENT } from '@/app/workContent';
+import { getWorkTransitionName, isWorkSlug, WORKS } from '@/app/works';
 
 import { ALLOWED_PAGES } from '../constants';
 
@@ -47,16 +53,22 @@ const fetchWork = async (slug: string) => {
     return work;
 };
 
+/** Role and period for metadata. Falls back to Hygraph's `role`, which holds both in one string. */
+const getDescription = (slug: string, fallback: string) =>
+    isWorkSlug(slug) ? `${WORKS[slug].role}, ${WORKS[slug].period}` : fallback;
+
 export const generateMetadata = async (props: Props) => {
     const params = await props.params;
     const work = await fetchWork(params.slug);
 
+    const description = getDescription(params.slug, work.role);
+
     return {
         title: `${work.headline} | chko.org`,
-        description: work.role,
+        description,
         openGraph: {
             title: `${work.headline} | chko.org`,
-            description: work.role,
+            description,
             url: `https://chko.org/${params.slug}`,
             siteName: 'chko.org',
             images: [
@@ -75,33 +87,62 @@ export const generateMetadata = async (props: Props) => {
 const WorkPage = async (props: Props) => {
     const params = await props.params;
 
-    if (!ALLOWED_PAGES.includes(params.slug)) {
+    if (!ALLOWED_PAGES.includes(params.slug) || !isWorkSlug(params.slug)) {
         return notFound();
     }
 
-    const work = await fetchWork(params.slug);
+    const slug = params.slug;
+    const work = await fetchWork(slug);
 
     if (!work) {
         return notFound();
     }
 
+    const meta = WORKS[slug];
+    const next = WORKS[meta.next];
+
     return (
-        <Suspense fallback={<Skeleton />}>
-            <div className="flex items-center space-x-4">
-                <Image src={work.icon.url} width={36} height={36} alt="" className="rounded-md" />
+        // Keyed so that going from one work page to the next fades the content as well
+        <ViewTransition key={slug} enter="page-in" exit="page-out" default="none">
+            <Suspense fallback={<Skeleton />}>
+                <Hero
+                    slug={slug}
+                    headline={work.headline}
+                    role={meta.role}
+                    period={meta.period}
+                    current={meta.current}
+                />
 
-                <div>
-                    <h1 className="font-semibold">{work.headline}</h1>
-                    <h2 className="text-xs text-stone-500 dark:text-neutral-400">{work.role}</h2>
-                </div>
-            </div>
+                <Stats stats={meta.stats} />
 
-            <TechStack stack={work.stack} />
+                <section>
+                    <Markdown components={mdxComponents}>
+                        {LOCAL_WORK_CONTENT[slug] ?? work.content}
+                    </Markdown>
+                </section>
 
-            <section className="mt-6">
-                <Markdown components={mdxComponents}>{work.content}</Markdown>
-            </section>
-        </Suspense>
+                <section>
+                    <h2 className="mt-12 font-semibold">Stack</h2>
+                    <TechStack stack={work.stack} />
+                </section>
+
+                <section>
+                    <h2 className="mt-12 font-semibold">Next</h2>
+                    <ul className="mt-4">
+                        <WorkTile
+                            link={`/${meta.next}`}
+                            title={next.title}
+                            description={next.role}
+                            badge={<PeriodPill period={next.period} current={next.current} />}
+                            transitionName={getWorkTransitionName(meta.next)}
+                            transitionFromClickOnly
+                        >
+                            <CompanyLogo slug={meta.next} />
+                        </WorkTile>
+                    </ul>
+                </section>
+            </Suspense>
+        </ViewTransition>
     );
 };
 
