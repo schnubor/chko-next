@@ -265,7 +265,8 @@ export const Grainient = ({
             <div
                 className={clsx(
                     className,
-                    "bg-[url('/background-light.png')] bg-cover bg-center dark:bg-[url('/background-dark.png')]",
+                    // Light mode uses a bright CSS gradient defined in globals.css
+                    "bg-(image:--background-light-mobile) bg-cover bg-center dark:bg-[url('/background-dark.png')]",
                 )}
             />
         );

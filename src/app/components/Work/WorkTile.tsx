@@ -75,6 +75,13 @@ const Glow = styled.div`
         opacity: var(--opacity, 0);
         transition: opacity 1s;
     }
+
+    /* No pointer to follow on touch devices */
+    @media (hover: none) {
+        .dark & {
+            display: none;
+        }
+    }
 `;
 
 const Container = styled.li`
@@ -131,6 +138,20 @@ const Container = styled.li`
         filter: brightness(1.5);
         mask-clip: padding-box, border-box;
         mask-composite: intersect;
+    }
+
+    /* Touch devices have no hover, so the shine is replaced by a static, subtle border */
+    @media (hover: none) {
+        box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.06);
+
+        .dark & {
+            box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+        }
+
+        .dark &::before,
+        .dark &::after {
+            display: none;
+        }
     }
 `;
 
@@ -192,6 +213,11 @@ export const WorkTile = ({
     }, []);
 
     useEffect(() => {
+        // The shine follows the pointer, which touch devices don't have
+        if (window.matchMedia('(hover: none)').matches) {
+            return;
+        }
+
         document.body.addEventListener('pointermove', handleMouseMove);
 
         return () => {

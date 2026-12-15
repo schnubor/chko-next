@@ -6,7 +6,7 @@ interface Props {
 
 /** Compact, secondary stats row for a work tile on the home page. */
 export const TileStats = ({ stats }: Props) => (
-    <ul className="grid grid-cols-3 gap-4 sm:flex sm:gap-6">
+    <ul className="flex gap-6">
         {stats.slice(0, 3).map(({ value, label }) => (
             <li key={label} className="flex flex-col">
                 <span className="text-sm font-semibold text-stone-800 dark:text-neutral-200">

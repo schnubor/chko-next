@@ -10,6 +10,11 @@ import type { Components } from 'react-markdown';
  */
 const FIGURE_BREAKOUT = 'md:mx-[max(-120px,calc((40rem_-_100vw)_/_2_+_24px))]';
 
+/** Matches a Vimeo video page such as https://vimeo.com/35758324 and captures the video id. */
+const VIMEO_URL = /^https:\/\/vimeo\.com\/(\d+)/;
+
+const FIGCAPTION_CLASSES = 'mt-3 text-center text-xs text-stone-500 dark:text-neutral-400';
+
 export const mdxComponents: Components = {
     // A paragraph holding an image would put the <figure> inside a <p>, which is invalid HTML.
     p: ({ node, children }) => {
@@ -62,6 +67,26 @@ export const mdxComponents: Components = {
             return null;
         }
 
+        // An image pointing to a Vimeo video, `![Caption](https://vimeo.com/123)`, embeds the player
+        const vimeoId = VIMEO_URL.exec(src)?.[1];
+
+        if (vimeoId) {
+            return (
+                <figure className={`my-10 ${FIGURE_BREAKOUT}`}>
+                    <iframe
+                        // dnt=1 stops Vimeo from tracking the visitor
+                        src={`https://player.vimeo.com/video/${vimeoId}?dnt=1`}
+                        title={alt || 'Vimeo video'}
+                        loading="lazy"
+                        allow="fullscreen; picture-in-picture"
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="aspect-video w-full rounded-xl bg-black drop-shadow-xl"
+                    />
+                    {alt && <figcaption className={FIGCAPTION_CLASSES}>{alt}</figcaption>}
+                </figure>
+            );
+        }
+
         return (
             <figure className={`my-10 ${FIGURE_BREAKOUT}`}>
                 <Image
@@ -72,11 +97,7 @@ export const mdxComponents: Components = {
                     sizes="(min-width: 768px) 880px, 100vw"
                     className="h-auto w-full rounded-xl drop-shadow-xl"
                 />
-                {alt && (
-                    <figcaption className="mt-3 text-center text-xs text-stone-500 dark:text-neutral-400">
-                        {alt}
-                    </figcaption>
-                )}
+                {alt && <figcaption className={FIGCAPTION_CLASSES}>{alt}</figcaption>}
             </figure>
         );
     },

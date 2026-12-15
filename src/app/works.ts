@@ -32,7 +32,6 @@ export const WORKS: Record<WorkSlug, WorkMeta> = {
         current: true,
         stats: [
             { value: '5,000+', label: 'paying customers' },
-            { value: '40+', label: 'people in the team' },
             { value: '2017', label: 'joined as founding engineer' },
         ],
         stack: ['react', 'next', 'tailwind', 'svelte', 'node', 'mongodb', 'ts'],
